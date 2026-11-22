@@ -41,7 +41,12 @@ function Cotizaciones() {
   return (
     <div className="page">
       <header className="page-head page-head-row">
-        <h1>Cotizaciones</h1>
+        <div>
+          <h1>Cotizaciones</h1>
+          <p className="page-sub">
+            Revisa cotizaciones, modifica su información y estado o crea una nueva.
+          </p>
+        </div>
         <Link to="/cotizaciones/nueva" className="btn btn-primary">
           + Nueva cotización
         </Link>

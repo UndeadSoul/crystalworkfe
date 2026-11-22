@@ -919,10 +919,10 @@ function Precios() {
     <div className="page">
       <header className="page-head page-head-row">
         <div>
-          <h1>Precios y catálogo</h1>
+          <h1>Configuración y precios</h1>
           <p className="page-sub">
-            Pulsa <strong>Editar</strong> en cada sección para modificar todos sus
-            valores a la vez.
+            Verifica la configuración y precios o edita los valores presionando{" "}
+            <strong>Editar</strong>.
           </p>
         </div>
         <div className="actions">

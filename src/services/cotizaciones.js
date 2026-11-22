@@ -1,8 +1,8 @@
-import api from "../api";
+import api, { getAllPages } from "../api";
 import { notificarCambioAlertas } from "./alertas";
 
 export function listCotizaciones(params) {
-  return api.get("/api/cotizaciones/", { params }).then((r) => r.data);
+  return getAllPages("/api/cotizaciones/", { params });
 }
 
 export function getCotizacion(id) {

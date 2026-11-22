@@ -45,6 +45,7 @@ function ProyectoDetalle() {
   const { user } = useAuth();
   const [proy, setProy] = useState(null);
   const [piezas, setPiezas] = useState([]);
+  const [vidrios, setVidrios] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -97,6 +98,7 @@ function ProyectoDetalle() {
       .then(([p, h]) => {
         setProy(p);
         setPiezas(h.piezas);
+        setVidrios(h.vidrios || []);
       })
       .catch(() => setNotFound(true))
       .finally(() => setLoading(false));
@@ -259,10 +261,7 @@ function ProyectoDetalle() {
             {piezas.reduce((s, p) => s + p.cantidad, 0)} piezas
           </span>
         </summary>
-        <p className="muted small pad-x">
-          Piezas de aluminio a cortar, separadas por ventana: cada código
-          (iniciales del cliente + número) identifica una ventana.
-        </p>
+        <h3 className="pad-x corte-subtitulo">Aluminio</h3>
         {piezas.length === 0 ? (
           <p className="muted pad">Sin piezas (revisa que las ventanas tengan tipo válido).</p>
         ) : (
@@ -306,6 +305,38 @@ function ProyectoDetalle() {
             </tbody>
           </table>
           </div>
+        )}
+
+        {vidrios.length > 0 && (
+          <>
+            <h3 className="pad-x corte-subtitulo">Vidrios</h3>
+            <div className="table-scroll">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Tipo</th>
+                    <th>Vidrio</th>
+                    <th>Medida (hoja)</th>
+                    <th>Cant.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {vidrios.map((v, i) => (
+                    <tr key={i}>
+                      <td>
+                        <strong>{v.codigo}</strong>
+                      </td>
+                      <td>{v.tipo_display}</td>
+                      <td>{v.vidrio_display}</td>
+                      <td>{formatMedidas(v.ancho_mm, v.alto_mm)}</td>
+                      <td>{v.cantidad}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </details>
 

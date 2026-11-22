@@ -1,9 +1,9 @@
-import api from "../api";
+import api, { getAllPages } from "../api";
 
 // Genera un CRUD estándar sobre un endpoint del catálogo.
 function crud(base) {
   return {
-    list: () => api.get(base).then((r) => r.data),
+    list: () => getAllPages(base),
     create: (data) => api.post(base, data).then((r) => r.data),
     update: (id, data) => api.put(`${base}${id}/`, data).then((r) => r.data),
     remove: (id) => api.delete(`${base}${id}/`),
@@ -25,5 +25,5 @@ export function updateConfigEmpresa(data) {
 }
 
 export function getCambiosPrecios() {
-  return api.get("/api/catalogo/cambios/").then((r) => r.data);
+  return getAllPages("/api/catalogo/cambios/");
 }

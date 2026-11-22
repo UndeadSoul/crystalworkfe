@@ -49,6 +49,11 @@ api.interceptors.response.use(
         const res = await refreshing;
         refreshing = null;
         localStorage.setItem(ACCESS_TOKEN, res.data.access);
+        // El backend rota el refresh token (ROTATE_REFRESH_TOKENS): el anterior
+        // queda invalidado, así que hay que guardar el nuevo.
+        if (res.data.refresh) {
+          localStorage.setItem(REFRESH_TOKEN, res.data.refresh);
+        }
         original.headers.Authorization = `Bearer ${res.data.access}`;
         return api(original);
       } catch (refreshError) {
@@ -62,5 +67,24 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+// Listados paginados: la API responde {count, next, previous, results}. Este
+// helper recorre todas las páginas y devuelve el array completo, para que las
+// vistas sigan recibiendo una lista (sin cambiar su código). Si la respuesta no
+// viene paginada (un array u otro objeto), la devuelve tal cual.
+export async function getAllPages(path, config) {
+  const primera = await api.get(path, config);
+  const data = primera.data;
+  if (!data || !Array.isArray(data.results)) return data;
+  let resultados = data.results;
+  let next = data.next;
+  while (next) {
+    // `next` es una URL absoluta; axios la usa tal cual (ignora baseURL).
+    const r = await api.get(next);
+    resultados = resultados.concat(r.data.results);
+    next = r.data.next;
+  }
+  return resultados;
+}
 
 export default api;

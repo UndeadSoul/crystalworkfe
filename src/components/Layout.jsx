@@ -58,7 +58,7 @@ function Layout() {
               <NavLink to="/clientes" onClick={cerrar}>Clientes</NavLink>
               <NavLink to="/dashboard" onClick={cerrar}>Dashboard</NavLink>
               {esJefe && (
-                <NavLink to="/precios" onClick={cerrar}>Precios</NavLink>
+                <NavLink to="/precios" onClick={cerrar}>Configuración y precios</NavLink>
               )}
               {esJefe && (
                 <NavLink to="/usuarios" onClick={cerrar}>Usuarios</NavLink>

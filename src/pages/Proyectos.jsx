@@ -44,7 +44,7 @@ function Proyectos() {
     <div className="page">
       <header className="page-head">
         <h1>Proyectos</h1>
-        <p className="page-sub">Cotizaciones aprobadas en fabricación.</p>
+        <p className="page-sub">Revisa proyectos, su respectiva información y estados.</p>
       </header>
 
       <div className="toolbar">
