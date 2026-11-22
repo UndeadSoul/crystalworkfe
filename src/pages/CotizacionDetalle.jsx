@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   getCotizacion,
   aprobarCotizacion,
@@ -26,6 +26,7 @@ function Dato({ label, children }) {
 
 function CotizacionDetalle() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const confirm = useConfirm();
   const toast = useToast();
@@ -79,8 +80,14 @@ function CotizacionDetalle() {
       const fn = accion === "aprobar" ? aprobarCotizacion : rechazarCotizacion;
       // Se envía la versión en pantalla: si otro usuario la cambió, la API
       // responde 409 y no se aprueba algo que no se vio.
-      setCot(await fn(cot.id, cot.version));
+      const actualizada = await fn(cot.id, cot.version);
+      setCot(actualizada);
       toast.success(accion === "aprobar" ? "Cotización aprobada." : "Cotización rechazada.");
+      // Al aprobar se crea el proyecto: se redirige a él.
+      if (accion === "aprobar" && actualizada.proyecto_id) {
+        navigate(`/proyectos/${actualizada.proyecto_id}`);
+        return;
+      }
     } catch (err) {
       const msg = parseApiError(err, { fallback: `No se pudo ${verbo} la cotización.` }).general;
       if (esConflicto(err)) {

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   createCotizacion,
   updateCotizacion,
@@ -51,6 +51,7 @@ const EMPTY_DRAFT = {
 function CotizacionNueva() {
   const navigate = useNavigate();
   const { id: editId } = useParams();
+  const [searchParams] = useSearchParams();
 
   const [opciones, setOpciones] = useState({
     tipos_ventana: [],
@@ -63,6 +64,9 @@ function CotizacionNueva() {
   const [clienteModal, setClienteModal] = useState(false);
 
   const [cliente, setCliente] = useState("");
+  // Buscador de clientes por nombre (combobox).
+  const [clienteQuery, setClienteQuery] = useState("");
+  const [clienteAbierto, setClienteAbierto] = useState(false);
   const [direccionEntrega, setDireccionEntrega] = useState("");
   const [requiereTransporte, setRequiereTransporte] = useState(false);
   const [distancia, setDistancia] = useState("");
@@ -158,7 +162,19 @@ function CotizacionNueva() {
         setBulkColor(o.colores[0]?.value || "");
         setBulkVidrio(o.vidrios_disponibles[0]?.value || "");
         setClientes(cls);
-        if (cot) precargar(cot);
+        if (cot) {
+          precargar(cot);
+          const actual = cls.find((c) => String(c.id) === String(cot.cliente));
+          if (actual) setClienteQuery(actual.nombre);
+        } else {
+          // Preselección al venir desde el perfil de un cliente (?cliente=<id>).
+          const preId = searchParams.get("cliente");
+          const pre = preId && cls.find((c) => String(c.id) === String(preId));
+          if (pre) {
+            setCliente(String(pre.id));
+            setClienteQuery(pre.nombre);
+          }
+        }
       })
       .catch((err) =>
         setErrorCarga(
@@ -166,6 +182,7 @@ function CotizacionNueva() {
         )
       )
       .finally(() => setCargando(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editId]);
 
   // Mapas valor -> etiqueta para el resumen.
@@ -245,7 +262,22 @@ function CotizacionNueva() {
       [...prev, nuevo].sort((a, b) => a.nombre.localeCompare(b.nombre))
     );
     setCliente(String(nuevo.id));
+    setClienteQuery(nuevo.nombre);
     setClienteModal(false);
+  };
+
+  // Clientes que coinciden con lo escrito en el buscador (por nombre).
+  const clientesFiltrados = useMemo(() => {
+    const q = clienteQuery.trim().toLowerCase();
+    if (!q) return clientes;
+    return clientes.filter((c) => c.nombre.toLowerCase().includes(q));
+  }, [clientes, clienteQuery]);
+
+  const seleccionarCliente = (c) => {
+    setCliente(String(c.id));
+    setClienteQuery(c.nombre);
+    setClienteAbierto(false);
+    limpiarError("cliente");
   };
 
   const validar = () =>
@@ -375,21 +407,44 @@ function CotizacionNueva() {
           <div className="field-row">
             <label className="field" style={{ flex: 2 }}>
               <span>Cliente *</span>
-              <select
-                value={cliente}
-                aria-invalid={Boolean(errores.cliente)}
-                onChange={(e) => {
-                  setCliente(e.target.value);
-                  limpiarError("cliente");
-                }}
-              >
-                <option value="">— Selecciona —</option>
-                {clientes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nombre}
-                  </option>
-                ))}
-              </select>
+              <div className="combo">
+                <input
+                  type="text"
+                  placeholder="Busca un cliente por nombre…"
+                  value={clienteQuery}
+                  aria-invalid={Boolean(errores.cliente)}
+                  autoComplete="off"
+                  onChange={(e) => {
+                    setClienteQuery(e.target.value);
+                    // Al escribir se deselecciona hasta elegir de la lista.
+                    setCliente("");
+                    setClienteAbierto(true);
+                    limpiarError("cliente");
+                  }}
+                  onFocus={() => setClienteAbierto(true)}
+                  onBlur={() => setTimeout(() => setClienteAbierto(false), 150)}
+                />
+                {clienteAbierto && (
+                  <ul className="combo-list">
+                    {clientesFiltrados.length === 0 ? (
+                      <li className="combo-empty">Sin resultados.</li>
+                    ) : (
+                      clientesFiltrados.map((c) => (
+                        <li
+                          key={c.id}
+                          className={`combo-option ${
+                            String(c.id) === cliente ? "is-active" : ""
+                          }`}
+                          // onMouseDown: se dispara antes del onBlur del input.
+                          onMouseDown={() => seleccionarCliente(c)}
+                        >
+                          {c.nombre}
+                        </li>
+                      ))
+                    )}
+                  </ul>
+                )}
+              </div>
               <FieldError msg={errores.cliente} />
             </label>
             <div className="field field-btn">

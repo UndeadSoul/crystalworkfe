@@ -852,10 +852,12 @@ a.feature-card-link h3::after {
 /* ---------- Toasts ---------- */
 .toast-stack {
   position: fixed;
-  top: 16px;
-  right: 16px;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 10px;
   z-index: 60;
   max-width: calc(100vw - 32px);
@@ -912,12 +914,59 @@ a.feature-card-link h3::after {
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Subtítulo de una subtabla dentro de un panel (p. ej. Vidrios en la hoja de corte). */
+.corte-subtitulo {
+  margin: 18px 0 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Buscador de clientes (combobox) ---------- */
+.combo {
+  position: relative;
+}
+
+.combo-list {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.combo-option {
+  padding: 8px 10px;
+  border-radius: calc(var(--radius) - 4px);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.combo-option:hover,
+.combo-option.is-active {
+  background: var(--bg-muted, rgba(59, 130, 246, 0.12));
+}
+
+.combo-empty {
+  padding: 8px 10px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
 }
 
 /* ---------- Detalle ---------- */

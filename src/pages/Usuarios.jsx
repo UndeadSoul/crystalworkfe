@@ -118,7 +118,7 @@ function Usuarios() {
           <p className="page-sub">
             {esAdmin
               ? "Jefes y operarios de todas las empresas."
-              : "Operarios de tu empresa."}
+              : "Administra trabajadores de tu empresa."}
           </p>
         </div>
         <button className="btn btn-primary" onClick={() => setForm({})}>

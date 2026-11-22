@@ -1,9 +1,7 @@
-import api from "../api";
+import api, { getAllPages } from "../api";
 
 export function listClientes(search) {
-  return api
-    .get("/api/clientes/", { params: search ? { search } : {} })
-    .then((r) => r.data);
+  return getAllPages("/api/clientes/", { params: search ? { search } : {} });
 }
 
 export function getCliente(id) {

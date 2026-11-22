@@ -40,7 +40,12 @@ function Clientes() {
   return (
     <div className="page">
       <header className="page-head page-head-row">
-        <h1>Clientes</h1>
+        <div>
+          <h1>Clientes</h1>
+          <p className="page-sub">
+            Selecciona un cliente para ver su información o registra uno nuevo.
+          </p>
+        </div>
         <button className="btn btn-primary" onClick={() => setModal({})}>
           + Nuevo cliente
         </button>

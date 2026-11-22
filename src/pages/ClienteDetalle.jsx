@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getCliente, updateCliente } from "../services/clientes";
 import { listProyectos, ESTADO_PROD_CLASS } from "../services/proyectos";
-import { formatCLP, formatFechaHora } from "../utils/format";
+import { listCotizaciones } from "../services/cotizaciones";
+import { ESTADO_CLASS, formatCLP, formatFechaHora } from "../utils/format";
 import ClienteForm from "../components/ClienteForm";
 import { Loader } from "../components/Loader";
 import BotonVolver from "../components/BotonVolver";
@@ -21,6 +22,7 @@ function ClienteDetalle() {
   const navigate = useNavigate();
   const [cliente, setCliente] = useState(null);
   const [proyectos, setProyectos] = useState([]);
+  const [cotizacionesPendientes, setCotizacionesPendientes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -30,6 +32,9 @@ function ClienteDetalle() {
     try {
       setCliente(await getCliente(id));
       setProyectos(await listProyectos({ cliente: id }));
+      setCotizacionesPendientes(
+        await listCotizaciones({ cliente: id, estado: "PENDIENTE" })
+      );
     } catch {
       setNotFound(true);
     } finally {
@@ -70,6 +75,12 @@ function ClienteDetalle() {
           <h1>{cliente.nombre}</h1>
         </div>
         <div className="actions">
+          <button
+            className="btn btn-primary"
+            onClick={() => navigate(`/cotizaciones/nueva?cliente=${cliente.id}`)}
+          >
+            + Nueva cotización
+          </button>
           <button className="btn btn-ghost" onClick={() => setEditing(true)}>
             Editar
           </button>
@@ -87,6 +98,44 @@ function ClienteDetalle() {
           </Dato>
         </div>
       </div>
+
+      {cotizacionesPendientes.length > 0 && (
+        <div className="panel panel-flush">
+          <div className="pad">
+            <h2>Cotizaciones pendientes</h2>
+          </div>
+          <div className="table-scroll">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Estado</th>
+                  <th>Ventanas</th>
+                  <th>Total (c/IVA)</th>
+                  <th>Ingresada</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cotizacionesPendientes.map((c) => (
+                  <tr
+                    key={c.id}
+                    className="clickable-row"
+                    onClick={() => navigate(`/cotizaciones/${c.id}`)}
+                  >
+                    <td>#{c.id}</td>
+                    <td>
+                      <span className={ESTADO_CLASS[c.estado]}>{c.estado_display}</span>
+                    </td>
+                    <td>{c.n_ventanas}</td>
+                    <td>{formatCLP(c.total_bruto)}</td>
+                    <td>{formatFechaHora(c.fecha_ingreso)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       <div className="panel panel-flush">
         <div className="pad">

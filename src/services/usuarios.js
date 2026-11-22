@@ -1,9 +1,9 @@
-import api from "../api";
+import api, { getAllPages } from "../api";
 
 const BASE = "/api/usuarios/";
 
 export function listUsuarios(params) {
-  return api.get(BASE, { params }).then((r) => r.data);
+  return getAllPages(BASE, { params });
 }
 
 export function createUsuario(data) {

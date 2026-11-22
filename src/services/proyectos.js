@@ -1,8 +1,8 @@
-import api from "../api";
+import api, { getAllPages } from "../api";
 import { notificarCambioAlertas } from "./alertas";
 
 export function listProyectos(params) {
-  return api.get("/api/proyectos/", { params }).then((r) => r.data);
+  return getAllPages("/api/proyectos/", { params });
 }
 
 export function getProyecto(id) {

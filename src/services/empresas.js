@@ -1,9 +1,9 @@
-import api from "../api";
+import api, { getAllPages } from "../api";
 
 const BASE = "/api/empresas/";
 
 export function listEmpresas(params) {
-  return api.get(BASE, { params }).then((r) => r.data);
+  return getAllPages(BASE, { params });
 }
 
 export function createEmpresa(data) {
