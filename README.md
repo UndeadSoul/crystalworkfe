@@ -1,16 +1,79 @@
-# React + Vite
+# CrystalWork — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Interfaz web de **CrystalWork**: aplicación de página única (SPA) en **React 19 +
+Vite** que consume la API del backend (**Django + DRF**, repositorio
+`CrystalWorkBe`). Desde aquí se gestionan clientes, cotizaciones, proyectos,
+pagos, catálogo de precios y el panel de administración de la empresa.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Requisitos
 
-## React Compiler
+- **Node.js 18+** y **npm**
+- El **backend** corriendo (ver `CrystalWorkBe/README.md`); sin él, la app no
+  tiene datos ni autenticación.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the Oxlint configuration
+## Puesta en marcha
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+npm install
+
+# Configuración: crea tu .env a partir de la plantilla (el .env NO se versiona)
+copy .env.example .env      # Windows   |   Linux/Mac:  cp .env.example .env
+
+npm run dev                 # servidor de desarrollo (Vite) con recarga en caliente
+```
+
+Por defecto la app apunta al backend en `http://127.0.0.1:8000`. Si tu backend
+corre en otra dirección/puerto, edita `VITE_API_URL` en el `.env`.
+
+> El backend, en desarrollo, debe correr con `DEBUG=True` (permite el origen del
+> frontend por CORS). En producción, define `CORS_ALLOWED_ORIGINS` en el backend
+> con el origen de este frontend.
+
+---
+
+## Variables de entorno
+
+Se definen en `.env` (no se versiona; la plantilla es [.env.example](.env.example)).
+
+| Variable | Para qué |
+|---|---|
+| `VITE_API_URL` | URL base del backend. Por defecto `http://127.0.0.1:8000`. |
+
+---
+
+## Scripts
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo con HMR. |
+| `npm run build` | Build de producción (genera `dist/`). |
+| `npm run preview` | Previsualiza localmente el build de producción. |
+| `npm run lint` | Análisis estático con oxlint. |
+
+---
+
+## Estructura
+
+```
+src/
+  pages/        Vistas (Landing, Login, Dashboard, Cotizaciones, Proyectos, Clientes, Precios, ...)
+  components/   Componentes reutilizables (Layout, CrudTable, modales, PagosPanel, ...)
+  contexts/     AuthContext (sesión) y UIFeedback (diálogos y toasts)
+  services/     Llamadas a la API por dominio
+  utils/        Validación, formato, roles, RUT, etc.
+  styles/       Hoja de estilos (app.css)
+  api.js        Cliente HTTP (URL base, token JWT, manejo de refresh)
+```
+
+---
+
+## Despliegue
+
+`npm run build` genera `dist/`, que se sirve como archivos estáticos desde un
+servidor web o plataforma. Define `VITE_API_URL` apuntando al backend de
+producción (idealmente por HTTPS; si el frontend es `https://` y la API `http://`,
+el navegador bloquea el *mixed content*).
